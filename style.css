@@ -77,6 +77,8 @@ canvas {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2),
                 inset 0 0 20px rgba(139, 69, 19, 0.1);
     cursor: crosshair;
+    width: 600px;
+    height: 600px;
 }
 
 .controls {
@@ -134,7 +136,7 @@ button span {
     z-index: 1;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
     .container {
         padding: 12px;
     }
@@ -148,7 +150,9 @@ button span {
     }
 
     canvas {
-        width: 100%;
-        height: auto;
+        width: 600px;
+        height: 600px;
+        max-width: calc(100vw - 48px);
+        max-height: calc(100vw - 48px);
     }
 }
