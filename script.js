@@ -256,6 +256,20 @@ function resetGame() {
 initBoard();
 redrawBoard();
 
+// 頁面載入時播放音效 0.5 秒後停止
+window.addEventListener('load', () => {
+    moveSound.currentTime = 0;
+    moveSound.play().catch(err => {
+        console.log('音效播放失敗:', err);
+    });
+    
+    // 0.5 秒後停止音效
+    setTimeout(() => {
+        moveSound.pause();
+        moveSound.currentTime = 0; // 重置到開頭
+    }, 500);
+});
+
 // 註冊 Service Worker (PWA 支援)
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
