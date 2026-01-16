@@ -255,3 +255,34 @@ function resetGame() {
 // 啟動遊戲
 initBoard();
 redrawBoard();
+
+// 註冊 Service Worker (PWA 支援)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then((registration) => {
+        console.log('Service Worker 註冊成功:', registration.scope);
+        
+        // 檢查是否有更新
+        registration.addEventListener('updatefound', () => {
+          const newWorker = registration.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // 有新版本可用，可以提示用戶更新
+              console.log('新版本可用，請重新載入頁面');
+            }
+          });
+        });
+      })
+      .catch((error) => {
+        console.log('Service Worker 註冊失敗:', error);
+      });
+  });
+  
+  // 監聽 Service Worker 更新
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    console.log('Service Worker 已更新，重新載入頁面...');
+    // 可選：自動重新載入頁面
+    // window.location.reload();
+  });
+}

@@ -1,0 +1,21 @@
+{
+  "name": "五子棋",
+  "short_name": "五子棋",
+  "description": "網頁版五子棋遊戲",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#3a3a3a",
+  "theme_color": "#2d3748",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["games", "entertainment"],
+  "lang": "zh-TW"
+}
+
