@@ -77,8 +77,8 @@ canvas {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2),
                 inset 0 0 20px rgba(139, 69, 19, 0.1);
     cursor: crosshair;
-    width: 600px;
-    height: 600px;
+    width: 480px;
+    height: 480px;
 }
 
 .controls {
@@ -150,8 +150,8 @@ button span {
     }
 
     canvas {
-        width: 600px;
-        height: 600px;
+        width: 480px;
+        height: 480px;
         max-width: calc(100vw - 48px);
         max-height: calc(100vw - 48px);
     }
