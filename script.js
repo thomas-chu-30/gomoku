@@ -8,6 +8,8 @@ const rows = 15;    // 15x15 棋盤
 let board = [];     // 0:空, 1:黑, 2:白
 let isBlack = true; // 當前是否為黑棋
 let gameOver = false;
+let previewRow = -1; // 預選位置的行
+let previewCol = -1; // 預選位置的列
 
 // 初始化棋盤資料
 function initBoard() {
@@ -64,15 +66,16 @@ function drawBoard() {
 }
 
 // 畫棋子
-function drawPiece(r, c, color) {
+function drawPiece(r, c, color, isPreview = false) {
     const x = padding + c * step;
     const y = padding + r * step;
     const radius = 13;
+    const opacity = isPreview ? 0.5 : 1;
 
     // 繪製陰影
     ctx.beginPath();
     ctx.arc(x + 1, y + 1, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.2 * opacity})`;
     ctx.fill();
 
     // 繪製棋子
@@ -85,13 +88,13 @@ function drawPiece(r, c, color) {
     );
 
     if (color === 1) { // 黑子
-        gradient.addColorStop(0, '#666');
-        gradient.addColorStop(0.5, '#333');
-        gradient.addColorStop(1, '#000');
+        gradient.addColorStop(0, `rgba(102, 102, 102, ${opacity})`);
+        gradient.addColorStop(0.5, `rgba(51, 51, 51, ${opacity})`);
+        gradient.addColorStop(1, `rgba(0, 0, 0, ${opacity})`);
     } else { // 白子
-        gradient.addColorStop(0, '#fff');
-        gradient.addColorStop(0.5, '#e8e8e8');
-        gradient.addColorStop(1, '#d0d0d0');
+        gradient.addColorStop(0, `rgba(255, 255, 255, ${opacity})`);
+        gradient.addColorStop(0.5, `rgba(232, 232, 232, ${opacity})`);
+        gradient.addColorStop(1, `rgba(208, 208, 208, ${opacity})`);
     }
 
     ctx.fillStyle = gradient;
@@ -101,11 +104,20 @@ function drawPiece(r, c, color) {
     ctx.beginPath();
     ctx.arc(x - 4, y - 4, radius * 0.4, 0, 2 * Math.PI);
     if (color === 1) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.15 * opacity})`;
     } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.6 * opacity})`;
     }
     ctx.fill();
+    
+    // 如果是預選，繪製確認提示圓圈
+    if (isPreview) {
+        ctx.strokeStyle = isBlack ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 3, 0, 2 * Math.PI);
+        ctx.stroke();
+    }
 }
 
 // 更新狀態顯示
@@ -114,6 +126,35 @@ function updateStatus(isWinner = false) {
         statusDisplay.className = 'status winner';
     } else {
         statusDisplay.className = `status ${isBlack ? 'black-turn' : 'white-turn'}`;
+        if (previewRow >= 0 && previewCol >= 0) {
+            statusDisplay.innerText = `輪到：${isBlack ? '黑子' : '白子'}（再次點擊確認下棋）`;
+        } else {
+            statusDisplay.innerText = `輪到：${isBlack ? '黑子' : '白子'}`;
+        }
+    }
+}
+
+// 重新繪製整個棋盤（包含已下的棋子和預選位置）
+function redrawBoard() {
+    // 清除畫布
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // 繪製棋盤
+    drawBoard();
+    
+    // 繪製已下的棋子
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < rows; c++) {
+            if (board[r][c] !== 0) {
+                drawPiece(r, c, board[r][c]);
+            }
+        }
+    }
+    
+    // 繪製預選位置
+    if (previewRow >= 0 && previewCol >= 0 && board[previewRow][previewCol] === 0) {
+        const previewColor = isBlack ? 1 : 2;
+        drawPiece(previewRow, previewCol, previewColor, true);
     }
 }
 
@@ -161,17 +202,27 @@ canvas.onclick = function(e) {
 
     // 確保點擊在棋盤範圍內且該處沒棋子
     if (r >= 0 && r < rows && c >= 0 && c < rows && board[r][c] === 0) {
-        const curColor = isBlack ? 1 : 2;
-        board[r][c] = curColor;
-        drawPiece(r, c, curColor);
+        // 如果點擊的是預選位置，確認下棋
+        if (previewRow === r && previewCol === c) {
+            const curColor = isBlack ? 1 : 2;
+            board[r][c] = curColor;
+            previewRow = -1;
+            previewCol = -1;
+            redrawBoard();
 
-        if (checkWin(r, c, curColor)) {
-            statusDisplay.innerText = `🎉 遊戲結束！${isBlack ? '黑子' : '白子'}獲勝！`;
-            updateStatus(true);
-            gameOver = true;
+            if (checkWin(r, c, curColor)) {
+                statusDisplay.innerText = `🎉 遊戲結束！${isBlack ? '黑子' : '白子'}獲勝！`;
+                updateStatus(true);
+                gameOver = true;
+            } else {
+                isBlack = !isBlack;
+                updateStatus(false);
+            }
         } else {
-            isBlack = !isBlack;
-            statusDisplay.innerText = `輪到：${isBlack ? '黑子' : '白子'}`;
+            // 設置新的預選位置
+            previewRow = r;
+            previewCol = c;
+            redrawBoard();
             updateStatus(false);
         }
     }
@@ -180,13 +231,15 @@ canvas.onclick = function(e) {
 function resetGame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     initBoard();
-    drawBoard();
     isBlack = true;
     gameOver = false;
+    previewRow = -1;
+    previewCol = -1;
     statusDisplay.innerText = "輪到：黑子";
     updateStatus(false);
+    drawBoard();
 }
 
 // 啟動遊戲
 initBoard();
-drawBoard();
+redrawBoard();
