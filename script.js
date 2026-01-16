@@ -11,6 +11,10 @@ let gameOver = false;
 let previewRow = -1; // 預選位置的行
 let previewCol = -1; // 預選位置的列
 
+// 載入下棋音效
+const moveSound = new Audio('5390.mp3');
+moveSound.volume = 0.5; // 設定音量（0.0 到 1.0）
+
 // 初始化棋盤資料
 function initBoard() {
     for (let i = 0; i < rows; i++) {
@@ -208,6 +212,14 @@ canvas.onclick = function(e) {
             board[r][c] = curColor;
             previewRow = -1;
             previewCol = -1;
+            
+            // 播放下棋音效
+            moveSound.currentTime = 0; // 重置音效到開頭
+            moveSound.play().catch(err => {
+                // 如果播放失敗（例如瀏覽器自動播放政策），靜默處理
+                console.log('音效播放失敗:', err);
+            });
+            
             redrawBoard();
 
             if (checkWin(r, c, curColor)) {

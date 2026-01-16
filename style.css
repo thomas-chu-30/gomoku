@@ -39,7 +39,7 @@ body {
     font-size: 22px;
     font-weight: 600;
     color: #4a5568;
-    padding: 12px 24px;
+    padding: 12px 8px;
     background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
     border-radius: 12px;
     transition: all 0.3s ease;
@@ -136,7 +136,7 @@ button span {
 
 @media (max-width: 600px) {
     .container {
-        padding: 20px;
+        padding: 12px;
     }
 
     .title {
